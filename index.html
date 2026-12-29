@@ -19,12 +19,14 @@
 :root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:#0a070d;color:#fff4e2;font:400 17px/1.55 -apple-system,"Helvetica Neue",Arial,sans-serif}
-video{display:block;margin:0 auto;width:100%;max-width:calc(100svh * 9 / 16);aspect-ratio:9/16;max-height:100svh;background:#0a070d}
+body>video{display:block;margin:0 auto;width:100%;max-width:calc(100svh * 9 / 16);aspect-ratio:9/16;max-height:100svh;background:#0a070d}
 main{max-width:34rem;margin:0 auto;padding:2.25rem 1.5rem 4rem}
 h1{margin:0;font:600 clamp(2rem,8vw,2.75rem)/1.05 "Iowan Old Style",Charter,Georgia,serif;letter-spacing:-.02em;text-wrap:balance}
-.week{margin:.6rem 0 1.5rem;font:400 1.35rem/1.35 "Iowan Old Style",Charter,Georgia,serif;color:#ffd9b0}
+.sub{margin:.6rem 0 1.5rem;font:400 1.35rem/1.35 "Iowan Old Style",Charter,Georgia,serif;color:#ffd9b0}
 p{margin:0 0 1rem}
 footer{margin-top:2rem;padding-top:1.25rem;border-top:1px solid #3a2a2c;font-size:.875rem;color:#cbb9ae}
+.flowdoor{margin:2.75rem 0 0}h2{margin:0 0 .5rem;font:600 1.6rem/1.15 "Iowan Old Style",Charter,Georgia,serif;letter-spacing:-.01em}
+.door{position:relative;display:block;border-radius:14px;overflow:hidden;border:1px solid #3a2a2c;text-decoration:none}.door img{display:block;width:100%;height:auto;opacity:.85}.door span{position:absolute;left:50%;bottom:1.1rem;transform:translateX(-50%);padding:.7rem 1.4rem;border-radius:10px;background:linear-gradient(#ffe2ad,#efbd6c);color:#1a1204;font-weight:600;white-space:nowrap;box-shadow:0 8px 30px #000a}.door:hover img{opacity:1}
 a{color:#ffc98a}
 a:focus-visible,video:focus-visible{outline:2px solid #f0a53c;outline-offset:3px}
 </style>
@@ -33,13 +35,33 @@ a:focus-visible,video:focus-visible{outline:2px solid #f0a53c;outline-offset:3px
 <video controls playsinline preload="metadata" poster="poster.jpg" src="the-best-we-got.mp4" aria-label="The Best We Got. So far. A film of two and a half minutes, with music"></video>
 <main>
 <h1>The Best We Got. So&nbsp;far.</h1>
-<p class="week">What we did in a week, from scratch.</p>
+<p class="sub">What we did in a week, from scratch.</p>
 <p>Hapa is one game, growing from a single dungeon to whole planets. One artist makes it with a crew of AI agents, and they build the tools they need along the way.</p>
 <p>Everything you see was filmed in the game, its test builds and its tools. Turn the sound on.</p>
+<section class="flowdoor" aria-labelledby="fd">
+<h2 id="fd">The week, card by card</h2>
+<p>Every branch, playtest, feature and nightly build of that week is a card on this table. Let it run, stop it anywhere, pull the clock back, and pick a card up to see what is in it.</p>
+<a class="door" href="#week"><img src="week/table.jpg" alt="The table with hundreds of small cards, flying from “On their way” over Dev-Test to the nightly builds" width="880" height="550" loading="lazy"><span>Explore the week</span></a>
+</section>
 <footer>
 <p>Made by Calder with Claude and Codex.</p>
 <p>Music: “Wobble” by Calder, from the Echo Album. Light: Hapa Resonance, and Pulsr by <a href="https://pulsrviz.app/">1337raspberry</a>, MIT. Anatomy: BodyParts3D, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, shown in colors and cuts of our own.</p>
 </footer>
 </main>
+<div class="week" id="table" tabindex="-1" role="dialog" aria-modal="true" aria-label="The week, card by card" hidden></div>
+<div id="tip" hidden></div><div id="notes"></div>
+<script type="module">
+// The table is fetched only when somebody opens it: #week in the address, so Back closes it and a link can point straight at it.
+const box = document.getElementById('table'), page = [document.querySelector('main'), document.querySelector('body > video')]; let mod = null, from = false;
+const leave = () => { if (from) history.back(); else { history.replaceState(null, '', location.pathname + location.search); show(); } };
+async function show() {
+  const on = location.hash === '#week'; if (on === !box.hidden) return; box.hidden = !on; document.documentElement.style.overflow = on ? 'hidden' : ''; for (const p of page) p.inert = on;
+  if (!on) { mod?.stop(); box.replaceChildren(); document.querySelector('.door').focus({ preventScroll: true }); return; }
+  document.querySelector('body > video').pause();
+  try { if (!mod) { for (const f of ['css/flow.css', 'week.css']) await new Promise((yes, no) => { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: `week/${f}`, onload: yes, onerror: no }); document.head.append(l); }); mod = await import('./week/week.js'); } if (!box.hidden) await mod.week(box, leave); }
+  catch (e) { console.error(e); box.textContent = ''; const p = document.createElement('p'), b = document.createElement('button'); p.className = 'flowwait'; p.textContent = 'The table could not be opened here. It needs a browser that can draw in 3D. '; b.className = 'btn'; b.textContent = 'Back to the page'; b.onclick = leave; p.append(b); box.append(p); }
+}
+document.querySelector('.door').addEventListener('click', () => { from = true; }); addEventListener('hashchange', show); addEventListener('keydown', (e) => { if (box.hidden || !mod) return; if (!mod.keys(e) && e.key === 'Escape') leave(); }); show();
+</script>
 </body>
 </html>

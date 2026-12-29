@@ -1,0 +1,26 @@
+// The week, card by card: the Flow table of Hapa Overwatch for everybody, from a saved copy. Opened by the page, closed with Back or the button.
+// (c) 2026 Hapa.ai / Calder Wong. SPDX-License-Identifier: AGPL-3.0-or-later
+import { cut, fill, h, many } from './js/dom.js'; import { open } from './js/flowscene.js'; import { timeline } from './js/flowtime.js'; import { LIGHTS } from './js/flowface.js';
+const at = (f) => new URL(f, import.meta.url).href, still = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(pointer: coarse)').matches, dot = (l) => h('i.flowdot', { style: `--light:${LIGHTS[l] || LIGHTS.main}` });
+let table = null, clock = null;
+export async function week(box, leave) {
+  const stage = h('div.flowstage'), side = h('aside.flowside.panel', { hidden: true, 'aria-label': 'The card in your hand' }), hint = h('div.flowhint.panel', { hidden: true }), wait = h('p.flowwait', { role: 'status' }, 'Fetching the week…');
+  const flow = h('div.flow', { 'data-past': '' }, stage, h('div.flowhead', h('div', h('h1', 'The week, card by card'), h('p', touch ? 'Touch a card to read it. Drag to move, pinch to come closer.' : 'Press a card to read it. Drag to move, scroll to come closer. Stop the clock and the films play.')), h('button.btn', { type: 'button', onclick: leave }, 'Close')), side, hint, wait); fill(box, flow);
+  const r = await fetch(at('past.json')); if (!r.ok) throw Error(`the week could not be fetched (${r.status})`); const past = await r.json(), item = new Map(past.items.map((i) => [i.id, i])), name = new Map(past.repos.map((x) => [x.id, x.name]));
+  const film = (i) => i.loop && h('video', { src: at(`loops/${i.loop.small}`), poster: at(`loops/${i.loop.picture}`), muted: true, loop: true, autoplay: !still, playsinline: true, controls: still });
+  const lived = (i) => { const now = clock.at, last = i.steps.findLast((s) => s.at <= now); return [
+    h('div.row', dot(last?.light), h('b', last ? last.say : 'It was not there yet'), h('button.btn.low.push', { type: 'button', onclick: () => table.show(null) }, 'Put it back')), h('p.micro', [name.get(i.repo), i.play, i.who?.name && `by ${i.who.name}`].filter(Boolean).join(' · ')), h('h2', i.title), i.say && i.say !== i.title && h('p.dim', i.say), film(i),
+    i.pieces.length > 0 && [h('h4', `What is in it (${i.pieces.length})`), h('ul.stack', i.pieces.map((p) => h('li', h('b', p.id), p.title && h('span.dim', ` ${cut(p.title, 110)}`))))],
+    h('h4', `Its way (${many(i.steps.length, 'step')})`), h('ol.flowway', i.steps.map((s) => h('li', { 'data-now': s === last ? '' : null, 'data-later': s.at > now ? '' : null }, h('button', { type: 'button', onclick: () => { clock.to(s.at); fill(side, lived(i)); } }, dot(s.light), h('time', `${s.sure ? '' : '~'}${new Date(s.at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`), h('span', cut(s.say || '', 130))))))]; };
+  const pick = (c) => { side.hidden = !c; if (c) { clock.play(false); fill(side, lived(item.get(c.id))); side.scrollTop = 0; } };
+  const over = (c, e) => { hint.hidden = !c || touch; if (hint.hidden || !e) return; fill(hint, h('b', cut(c.title, 90)), h('span.small.dim', item.get(c.id)?.steps.findLast((x) => x.at <= clock.at)?.say || '')); const b = box.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, w = hint.offsetWidth; hint.style.left = `${x + 24 + w > b.width ? x - w - 24 : x + 24}px`; hint.style.top = `${Math.max(8, Math.min(y + 18, b.height - hint.offsetHeight - 8))}px`; };
+  table = open(stage, { tick: (dt) => { clock?.tick(dt); return Boolean(clock?.calm); }, pick, over, play() {} }); const rep = table.past(past, { names: (id) => (name.get(id) || id).replace('Hapa ', ''), foot: 206 });
+  for (let done = 0; done < 1;) { done = rep.paint(24); wait.textContent = `Laying out ${past.items.length.toLocaleString('en-US')} cards… ${Math.round(done * 100)}%`; await new Promise((next) => setTimeout(next, 0)); if (!table) return; }
+  try { localStorage.getItem('flow:pace') || localStorage.setItem('flow:pace', '2'); } catch { /* no memory in this window */ }
+  clock = timeline({ past, from: null, still, move: (t) => { rep.set(t); return rep.counts; }, pick: (id) => table.show(id), leave: () => clock.to(Infinity), moved() {} }); wait.remove(); flow.append(clock.box);
+  const c = past.covers, bar = clock.box.querySelector('.flowbar'), words = bar.querySelector('.flowcovers'); if (words) words.textContent = `${c.cards.toLocaleString('en-US')} cards from ${c.repos} repositories: every branch, playtest, feature and build. ${c.left ? `${many(c.left, 'card')} left out. ` : ''}Quotes from private conversations are taken out, and ${many(c.quiet, 'card')} show no film for that reason. ~ marks a time that was not recorded exactly.`;
+  const fits = () => table?.room(bar.offsetHeight + 34); fits(); new ResizeObserver(fits).observe(bar); clock.begin(); box.focus();
+}
+export function keys(e) { if (!clock || !table) return false; if (e.key === 'Escape' && table.focus) { table.show(null); return true; } return !table.focus && clock.key(e); }
+export function stop() { clock?.stop(); table?.stop(); table = clock = null; }
+export const now = () => ({ table, clock });
