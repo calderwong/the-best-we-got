@@ -112,7 +112,7 @@ export function open(host, { pick, play, over, tick = () => {}, drawn = null }) 
   };
   for (const [k, f] of Object.entries(on)) el.addEventListener(k, f, k === 'wheel' ? { passive: false } : undefined);
   function turned(e) { if (e.face && !e.back) { e.back = new THREE.Mesh(body.glass, glassOf(tex(back(e.c, e.words)))); e.back.rotation.y = Math.PI; e.back.position.z = -CARD.depth / 2 - .004; e.g.add(e.back); } }
-  function show(id) { if (rep && focus?.small && focus.c.id !== id) { down2(focus); focus = null; } const e = cards.find((x) => x.c.id === id) || (rep && id ? lift(id) : null); if (focus && focus !== e) focus.face = 0; focus = e; over(null); if (e?.video && e.c.loop && e.video.dataset.big !== '1') { e.video.dataset.big = '1'; e.video.src = `/v1/loops/${e.c.loop.big}`; if (!still) e.video.play().catch(() => {}); } pick(e?.c || null); }
+  function show(id) { if (rep && focus?.small && focus.c.id !== id) { down2(focus); focus = null; } const e = cards.find((x) => x.c.id === id) || (rep && id ? lift(id) : null); if (focus && focus !== e) focus.face = 0; focus = e; over(null); if (e?.video && e.c.loop?.big && e.video.dataset.big !== '1') { e.video.dataset.big = '1'; e.video.src = `/v1/loops/${e.c.loop.big}`; if (!still) e.video.play().catch(() => {}); } pick(e?.c || null); }
   /** Laid on the zone: it settles, turns once, the ring opens, and then it is played. */
   function land(e) { e.landing = 0; setTimeout(() => { if (!dead) play(e.c, true); e.landing = null; }, still ? 60 : 900); }
 

@@ -2,7 +2,7 @@
 // Hapa Overwatch, (c) 2026 Hapa.ai / Calder Wong. Additional terms: LICENSE-ADDITIONS.md. SPDX-License-Identifier: AGPL-3.0-or-later
 const SERIF = 'Georgia, "Times New Roman", serif', MONO = 'SFMono-Regular, ui-monospace, Menlo, monospace', SANS = 'Inter, -apple-system, system-ui, sans-serif';
 export const LIGHTS = { asks: '#f6cf8d', again: '#c9a0ff', right: '#6ce5b4', main: '#85ebef', gathered: '#6ce5b4', open: '#85ebef', stuck: '#ff6f80', nightly: '#f3b23f', newest: '#85ebef', making: '#ff9ad5' };
-export const WORDS = { asks: 'Waits for Calder to play it', again: 'With its maker again', right: 'You said: right', main: 'New, no playtest yet', gathered: 'Merges, in Dev-Test', open: 'On its way', stuck: 'Does not merge yet', nightly: 'Stands in the nightly build', newest: 'Everything new, together', making: 'Being made now' };
+export const WORDS = { asks: 'Waits for Calder to play it', again: 'With its maker again', right: 'Calder said: right', main: 'New, no playtest yet', gathered: 'Merges, in Dev-Test', open: 'On its way', stuck: 'Does not merge yet', nightly: 'Stands in the nightly build', newest: 'Everything new, together', making: 'Being made now' };
 export const REPO = { umbra: '#ef6a5b', wilds: '#71be83', wayfare: '#58b8f0', world: '#e6a05d', npc: '#e7d26a', kiln: '#aa8de1', overwatch: '#c9d3e4', else: '#d59ad0' };
 export const W = 512;
 export const H = 844;
